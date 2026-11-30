@@ -34,6 +34,7 @@ RUN pnpm install --frozen-lockfile --ignore-scripts
 # packages never reach the image. The layout is the same as in `deps`
 # (server/node_modules links into the root node_modules/.pnpm), so
 # `node --import tsx` resolves exactly as before.
+# --offline relies on `trustLockfile: true` (see pnpm-workspace.yaml).
 FROM deps AS prod-deps
 RUN rm -rf node_modules server/node_modules pwa/node_modules \
  && pnpm install --frozen-lockfile --ignore-scripts --offline --prod --filter @doc-scanner/server

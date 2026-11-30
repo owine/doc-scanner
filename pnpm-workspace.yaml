@@ -53,6 +53,9 @@ packages:
 # The lockfile is the reviewed artifact: the soak governs what ENTERS it, not a
 # re-litigation on every install. Trade-off: a hand-committed lockfile carrying
 # a too-new package is trusted, so review lockfile diffs you did not generate.
+# trustLockfile is also what lets the Dockerfile's prod-deps stage install with
+# --offline: without it, that verification pass fetches registry metadata and
+# the image build fails with ERR_PNPM_NO_OFFLINE_META.
 minimumReleaseAge: 10080
 minimumReleaseAgeStrict: false
 trustLockfile: true
