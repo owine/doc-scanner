@@ -1,13 +1,17 @@
 # syntax=docker/dockerfile:1.29.0@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
 # The one Node reference: the build stages run on it, and the runtime stage
-# copies only its `node` binary (no npm, npx or headers). `-alpine3.24` names
-# the Alpine line on purpose: the arm64 binary is compiled on that line, so it
-# must match the runtime's `alpine:3.24.x` (its libstdc++ in particular).
-# Renovate keeps the suffix; a new Alpine line is a hand edit (see the runtime).
-FROM node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS node
+# copies only its `node` binary (no npm, npx or headers). The tag floats its
+# Alpine line, as the shared :alpine preset prefers (an `-alpine3.24` suffix
+# would never be bumped). The arm64 binary is compiled on that line, so if it
+# gets ahead of the runtime's `alpine:` line, the binary may need a newer
+# libstdc++ than the runtime has: CI's arm64 smoke step fails on that
+# (manually reviewed) toolchain PR, and the fix is to move the runtime line.
+# The stage is not named `node`: with a dropped `AS`, `FROM node` would quietly
+# pull node:latest instead of failing.
+FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS node-toolchain
 
-FROM node AS deps
+FROM node-toolchain AS deps
 WORKDIR /app
 # Node 25+ no longer bundles Corepack, so pnpm is installed with the bundled
 # npm. PNPM_VERSION must equal package.json's `packageManager`; Renovate's
@@ -56,13 +60,14 @@ LABEL org.opencontainers.image.title="doc-scanner" \
 # tini pinned to its Alpine 3.24 repo version for deterministic builds; Renovate
 # extracts this `apk add` pin natively (datasource `apk`) and looks it up against
 # the registryUrls branch in renovate.json.
-# NOTE: the Alpine line (3.24) is written in four places that move together
-# by hand: the `alpine:` tag above, the `node:` tag's `-alpine3.24` suffix,
-# `branch=v3.24` in renovate.json and `alpine-branch: v3.24` in
-# .github/workflows/apk-arch-rerun.yml. Renovate proposes the `alpine` minor
-# (3.25) for manual review and never changes the node suffix. The build fails
-# loudly while the pins and `branch=` disagree with the base; a stale
-# alpine-branch fails silently (arch-lag failures are just never rerun).
+# NOTE: the Alpine line (3.24) is written in three places that move together
+# by hand: the `alpine:` tag above, `branch=v3.24` in renovate.json and
+# `alpine-branch: v3.24` in .github/workflows/apk-arch-rerun.yml. Renovate
+# proposes the `alpine` minor (3.25) for manual review. The build fails loudly
+# while the pins and `branch=` disagree with the base; a stale alpine-branch
+# fails silently (arch-lag failures are just never rerun). The `node:` tag
+# floats its own line (see node-toolchain); when it gets ahead of this one, the
+# toolchain PR's arm64 smoke step is the signal to move this line too.
 # libstdc++, libgcc and libatomic are what the copied node binary links
 # against (ldd: libatomic on amd64 only, pinned on both so the RUN is the same
 # everywhere); node:*-alpine installs them itself, plain Alpine does not.
@@ -90,7 +95,7 @@ RUN apk add --no-cache \
   py3-img2pdf=0.6.3-r1 \
   ghostscript=10.08.0-r0
 # After the apk layer, so a Node bump doesn't reinstall the OCR tools.
-COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node-toolchain /usr/local/bin/node /usr/local/bin/node
 COPY --from=deps /app/node_modules ./node_modules
 # pnpm's workspace layout symlinks tsx (now a server runtime dep) into
 # server/node_modules, not the root node_modules copied above — needed for
