@@ -1,15 +1,17 @@
 # syntax=docker/dockerfile:1.29.0@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
 # The one Node reference: the build stages run on it, and the runtime stage
-# copies only its `node` binary (no npm, npx or headers). The tag floats its
-# Alpine line, as the shared :alpine preset prefers (an `-alpine3.24` suffix
-# would never be bumped). The arm64 binary is compiled on that line, so if it
-# gets ahead of the runtime's `alpine:` line, the binary may need a newer
-# libstdc++ than the runtime has: CI's arm64 smoke step fails on that
-# (manually reviewed) toolchain PR, and the fix is to move the runtime line.
+# copies only its `node` binary (no npm, npx or headers). The Alpine line is
+# written into the tag (`-alpine3.24`), not left floating: the arm64 binary is
+# compiled on that line and links the runtime's libstdc++, so it must never get
+# ahead of the runtime's `alpine:` line. A floating `-alpine` tag let a node
+# bump or a digest refresh move it unreviewed. With the suffix, node bumps and
+# digest refreshes stay on 3.24, and the shared :alpine preset moves the line
+# only in its manually reviewed `alpine line` PR, together with the runtime
+# `FROM alpine:` minor (see the NOTE in the runtime stage).
 # The stage is not named `node`: with a dropped `AS`, `FROM node` would quietly
 # pull node:latest instead of failing.
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS node-toolchain
+FROM node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS node-toolchain
 
 FROM node-toolchain AS deps
 WORKDIR /app
@@ -71,14 +73,14 @@ LABEL org.opencontainers.image.title="doc-scanner" \
 # tini pinned to its Alpine 3.24 repo version for deterministic builds; Renovate
 # extracts this `apk add` pin natively (datasource `apk`) and looks it up against
 # the registryUrls branch in renovate.json.
-# NOTE: the Alpine line (3.24) is written in three places that move together
-# by hand: the `alpine:` tag above, `branch=v3.24` in renovate.json and
-# `alpine-branch: v3.24` in .github/workflows/apk-arch-rerun.yml. Renovate
-# proposes the `alpine` minor (3.25) for manual review. The build fails loudly
-# while the pins and `branch=` disagree with the base; a stale alpine-branch
-# fails silently (arch-lag failures are just never rerun). The `node:` tag
-# floats its own line (see node-toolchain); when it gets ahead of this one, the
-# toolchain PR's arm64 smoke step is the signal to move this line too.
+# NOTE: the Alpine line (3.24) is written in four places that move together:
+# the `alpine:` tag above, the `-alpine3.24` suffix on the node-toolchain tag,
+# `branch=v3.24` in renovate.json and `alpine-branch: v3.24` in
+# .github/workflows/apk-arch-rerun.yml. Renovate moves the first two in one
+# manually reviewed `alpine line` PR (the shared :alpine preset); on that PR,
+# bump `branch=`, `alpine-branch` and the apk pins below by hand. The build
+# fails loudly while the pins and `branch=` disagree with the base; a stale
+# alpine-branch fails silently (arch-lag failures are just never rerun).
 # libstdc++, libgcc and libatomic are what the copied node binary links
 # against (ldd: libatomic on amd64 only, pinned on both so the RUN is the same
 # everywhere); node:*-alpine installs them itself, plain Alpine does not.
