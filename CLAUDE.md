@@ -49,7 +49,7 @@ Integration tests (`server/tests/**/*.integration.test.ts`) are `describe.skipIf
 The server runs its TypeScript **source** under `tsx` in dev, prod, and Docker (`node --import tsx server/src/index.ts`) — there is intentionally **no compiled `dist/`** and no server `build` script. Reason: `@protontech/drive-sdk`'s peer `@protontech/crypto` ships raw `.ts` source with no compiled JS, and plain `node` refuses to type-strip `.ts` under `node_modules`. tsx's esbuild loader compiles it on demand. Consequences to remember:
 
 - The server `tsconfig.json` sets `allowImportingTsExtensions: true`; `src/types/protontech-crypto-shims.d.ts` declares `Uint8Array.toHex` (a TC39 method the peer uses; the runtime polyfill is `src/polyfills/typed-array-base64.ts`, **not** core-js — don't delete it). Node 26 ships these methods natively, so the polyfill skips every branch there and the vendored SRP code runs on V8's own implementation; the polyfill only matters if the runtime ever lacks them.
-- Migrations load from `src/migrations` relative to `import.meta.url`, so running source directly is required; the Docker image copies `server/src` (+ `server/node_modules` for the tsx symlink), not a build output.
+- Migrations load from `src/migrations` relative to `import.meta.url`, so running source directly is required; the Docker image copies `server/src` (+ `server/node_modules` for the tsx symlink), not a build output. Its `node_modules` come from the `prod-deps` stage, an offline `pnpm install --prod --filter @doc-scanner/server`, so a package the server imports at runtime must be in `server`'s `dependencies`, never `devDependencies`.
 
 ## Architecture
 
