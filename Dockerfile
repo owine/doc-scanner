@@ -28,6 +28,16 @@ COPY pwa/package.json ./pwa/
 # to match the prior posture and document intent at the install site.
 RUN pnpm install --frozen-lockfile --ignore-scripts
 
+# The runtime's packages: only the server's production dependencies. Reinstalled
+# offline from the store `deps` already filled, into empty node_modules, so
+# devDependencies (TypeScript's native tsc, vitest) and the PWA's build-only
+# packages never reach the image. The layout is the same as in `deps`
+# (server/node_modules links into the root node_modules/.pnpm), so
+# `node --import tsx` resolves exactly as before.
+FROM deps AS prod-deps
+RUN rm -rf node_modules server/node_modules pwa/node_modules \
+ && pnpm install --frozen-lockfile --ignore-scripts --offline --prod --filter @doc-scanner/server
+
 FROM deps AS build
 COPY tsconfig.base.json ./
 COPY server ./server
@@ -96,11 +106,11 @@ RUN apk add --no-cache \
   ghostscript=10.08.0-r0
 # After the apk layer, so a Node bump doesn't reinstall the OCR tools.
 COPY --from=node-toolchain /usr/local/bin/node /usr/local/bin/node
-COPY --from=deps /app/node_modules ./node_modules
+COPY --from=prod-deps /app/node_modules ./node_modules
 # pnpm's workspace layout symlinks tsx (now a server runtime dep) into
 # server/node_modules, not the root node_modules copied above — needed for
 # `node --import tsx` to resolve it at container start.
-COPY --from=build /app/server/node_modules ./server/node_modules
+COPY --from=prod-deps /app/server/node_modules ./server/node_modules
 COPY --from=build /app/server/src ./server/src
 COPY --from=build /app/server/package.json ./server/
 COPY --from=build /app/pwa/dist ./pwa/dist
