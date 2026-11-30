@@ -1418,8 +1418,8 @@ packages:
     resolution: {integrity: sha512-nEh+kZOPY1w+gcCMobZ6ETUp9WfibndnosbpwB1iJk/8Gt5ZF2bhS6+B6bPYz424KtwsR6Rflc3tCz1/ghX2dQ==}
     engines: {node: '>=4.0'}
 
-  caniuse-lite@1.0.30001826:
-    resolution: {integrity: sha512-wTB+9tIbLro/BCXwLuNV1meHE4L9dS6dArMDwgYfNBPMYScqClHyGunhkCSDtHhe/69Xl0sHlKgBVZ+fNsYtWA==}
+  caniuse-lite@1.0.30001827:
+    resolution: {integrity: sha512-YWEDr46gSO81M8w6uPbaIy4++IXsirx2asUqvllNiD4BPf75ibxclUjWEqp8ObCenRv+UM2n5Y8xuRPT8V8FrQ==}
 
   chai@6.3.0:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
@@ -1537,8 +1537,8 @@ packages:
   estree-walker@3.0.3:
     resolution: {integrity: sha512-7RUKfXgSMMkzt6ZuXmqapOurLGPPfgj6l9uRZ7lRGolvk0y2yocc35LdcxKC5PQZdn2DMqioAQ2NoWcrTKmm6g==}
 
-  exifreader@4.54.0:
-    resolution: {integrity: sha512-7mJXhbDMwLnuRtBaId8dIR5S8Hhvz3R1Qjvo3MIXtwFGRr+vbYdVVjbyfQ5F1FsBKVjog6aKx+hcf8yqNHxJUg==}
+  exifreader@4.55.1:
+    resolution: {integrity: sha512-nbV2tCR3yjrzGuXWCFkZiKWbHos2SKUMZHHZ9HfdGUnn6uxWGb8grwoXiqDE0FddpuRAQqwyhAHB1KxECc3nzA==}
     hasBin: true
 
   expect-type@1.4.0:
@@ -2627,7 +2627,7 @@ snapshots:
       ttag: 1.8.12
     optionalDependencies:
       '@xmldom/xmldom': 0.9.12
-      exifreader: 4.54.0
+      exifreader: 4.55.1
     transitivePeerDependencies:
       - babel-plugin-macros
 
@@ -2947,7 +2947,7 @@ snapshots:
   browserslist@4.29.6:
     dependencies:
       baseline-browser-mapping: 2.11.39
-      caniuse-lite: 1.0.30001826
+      caniuse-lite: 1.0.30001827
       electron-to-chromium: 1.5.492
       node-releases: 2.0.65
       update-browserslist-db: 1.4.0(browserslist@4.29.6)
@@ -2956,7 +2956,7 @@ snapshots:
     dependencies:
       '@types/node': 26.6.11
 
-  caniuse-lite@1.0.30001826: {}
+  caniuse-lite@1.0.30001827: {}
 
   chai@6.3.0: {}
 
@@ -3069,7 +3069,7 @@ snapshots:
     dependencies:
       '@types/estree': 1.0.10
 
-  exifreader@4.54.0:
+  exifreader@4.55.1:
     optionalDependencies:
       '@xmldom/xmldom': 0.9.12
     optional: true
