@@ -170,6 +170,32 @@ jobs:
             --entrypoint sh doc-scanner:ci \
             -c "cd server && node --import tsx scripts/smoke-prepare.ts"
 
+      - name: Smoke-test the server starts (${{ matrix.platform }})
+        # Runs the image's own entrypoint, which loads the whole server under
+        # tsx, and waits for /api/health (the compose healthcheck's request).
+        # The image ships only the server's production dependencies (the
+        # prod-deps stage), so a runtime import filed under devDependencies
+        # fails here, not at deploy. The keys are throwaway; nothing is called.
+        run: |
+          key=$(openssl rand -base64 32)
+          cid=$(docker run -d --init \
+            -e SESSION_ENCRYPTION_KEY="$key" \
+            -e ANTHROPIC_API_KEY=ci-smoke-not-a-key \
+            -e PWA_DIST_PATH=/app/pwa/dist \
+            doc-scanner:ci)
+          for _ in $(seq 1 30); do
+            if docker exec "$cid" wget -q -O /dev/null http://127.0.0.1:3000/api/health 2>/dev/null; then
+              docker rm -f "$cid" >/dev/null
+              exit 0
+            fi
+            [ "$(docker inspect -f '{{.State.Running}}' "$cid")" = true ] || break
+            sleep 2
+          done
+          echo "::error::The server did not answer /api/health"
+          docker logs "$cid" 2>&1 | tail -50
+          docker rm -f "$cid" >/dev/null
+          exit 1
+
   push-image:
     name: push image (${{ matrix.platform }})
     # A job of its own because `permissions` can't be conditional: docker-build
