@@ -1,6 +1,13 @@
 # syntax=docker/dockerfile:1.29.0@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS deps
+# The one Node reference: the build stages run on it, and the runtime stage
+# copies only its `node` binary (no npm, npx or headers). `-alpine3.24` names
+# the Alpine line on purpose: the arm64 binary is compiled on that line, so it
+# must match the runtime's `alpine:3.24.x` (its libstdc++ in particular).
+# Renovate keeps the suffix; a new Alpine line is a hand edit (see the runtime).
+FROM node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS node
+
+FROM node AS deps
 WORKDIR /app
 # Node 25+ no longer bundles Corepack, so pnpm is installed with the bundled
 # npm. PNPM_VERSION must equal package.json's `packageManager`; Renovate's
@@ -33,7 +40,9 @@ RUN VITE_SENTRY_DSN="$SENTRY_BROWSER_DSN" \
     VITE_SENTRY_RELEASE="$GIT_SHA" \
     pnpm --filter @doc-scanner/pwa run build
 
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS runtime
+# Plain Alpine, not node:*-alpine: the runtime needs only the node binary
+# (copied below), so npm and its bundled packages stay out of the shipped image.
+FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 
@@ -47,11 +56,16 @@ LABEL org.opencontainers.image.title="doc-scanner" \
 # tini pinned to its Alpine 3.24 repo version for deterministic builds; Renovate
 # extracts this `apk add` pin natively (datasource `apk`) and looks it up against
 # the registryUrls branch in renovate.json.
-# NOTE: the node base tag floats its Alpine version (node:<version>-alpine), so
-# when node's default Alpine moves to 3.25 this pin, that `branch=v3.24` and
-# `alpine-branch: v3.24` in .github/workflows/apk-arch-rerun.yml must all be
-# hand-updated. The build fails loudly until the first two move; a stale
+# NOTE: the Alpine line (3.24) is written in four places that move together
+# by hand: the `alpine:` tag above, the `node:` tag's `-alpine3.24` suffix,
+# `branch=v3.24` in renovate.json and `alpine-branch: v3.24` in
+# .github/workflows/apk-arch-rerun.yml. Renovate proposes the `alpine` minor
+# (3.25) for manual review and never changes the node suffix. The build fails
+# loudly while the pins and `branch=` disagree with the base; a stale
 # alpine-branch fails silently (arch-lag failures are just never rerun).
+# libstdc++, libgcc and libatomic are what the copied node binary links
+# against (ldd: libatomic on amd64 only, pinned on both so the RUN is the same
+# everywhere); node:*-alpine installs them itself, plain Alpine does not.
 # ocrmypdf, tesseract-ocr-data-eng, py3-img2pdf and ghostscript are slice 3's
 # OCR tools (spec §4): searchable PDFs and first-page thumbnails before filing.
 # They add about 319 MB (measured 2026-10-12). Their own dependencies
@@ -61,17 +75,22 @@ LABEL org.opencontainers.image.title="doc-scanner" \
 # merged), and CI's smoke step runs every bump against the real tools.
 #
 # APK_CLOSURE is a cache key, not a setting: CI passes a hash of the package
-# set this `apk add` resolves to today (about 185 packages from 5 pins), so the
+# set this `apk add` resolves to today (about 190 packages from 8 pins), so the
 # layer rebuilds when an unpinned dependency gets a new build instead of the
 # gha cache shipping the old one until a pin or the base digest moves. Empty
 # for local builds.
 ARG APK_CLOSURE=
 RUN apk add --no-cache \
+  libstdc++=15.2.0-r5 \
+  libgcc=15.2.0-r5 \
+  libatomic=15.2.0-r5 \
   tini=0.19.0-r3 \
   ocrmypdf=16.11.1-r2 \
   tesseract-ocr-data-eng=5.5.2-r0 \
   py3-img2pdf=0.6.3-r1 \
   ghostscript=10.08.0-r0
+# After the apk layer, so a Node bump doesn't reinstall the OCR tools.
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=deps /app/node_modules ./node_modules
 # pnpm's workspace layout symlinks tsx (now a server runtime dep) into
 # server/node_modules, not the root node_modules copied above — needed for
