@@ -1,6 +1,8 @@
 import { useState } from 'preact/hooks';
-import { MAX_UPLOAD_BYTES, type UploadQueue } from '../../uploads/queue.js';
+import { MAX_UPLOAD_BYTES, type DuplicateNotice, type UploadQueue } from '../../uploads/queue.js';
 import type { UploadItem } from '../../uploads/types.js';
+import type { DocumentView } from '../../documents/types.js';
+import { WAITING_LABEL, displayName, safeDriveUrl } from './labels.js';
 import { StateDot } from './StateDot.js';
 import type { Scan } from '../../scanner/types.js';
 
@@ -55,6 +57,53 @@ export function UploadRow({ item, queue }: { item: UploadItem; queue: UploadQueu
           Remove
         </button>
       )}
+    </li>
+  );
+}
+
+/** Where the server's earlier copy is, from the inbox's own list when it has it. */
+function duplicateText(doc: DocumentView | undefined): string {
+  if (!doc) return 'Already uploaded.';
+  if (doc.state === 'filed') {
+    const folder = doc.filed?.folderPath ? ` in ${doc.filed.folderPath}` : '';
+    const date = new Date(doc.updatedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    return `Already filed as ${displayName(doc)}${folder} on ${date}.`;
+  }
+  if (doc.state === 'needs_review') return 'Already in your inbox, waiting for review.';
+  const label = WAITING_LABEL[doc.state];
+  return label ? `Already uploaded (${label}).` : 'Already uploaded.';
+}
+
+export interface DuplicateRowProps {
+  notice: DuplicateNotice;
+  /** The document the server already had, if the inbox has loaded it. */
+  doc: DocumentView | undefined;
+  onDismiss: () => void;
+}
+
+/** A file the server already had: nothing new appears below, so this says where the earlier copy is. */
+export function DuplicateRow({ notice, doc, onDismiss }: DuplicateRowProps) {
+  const nameId = `duplicate-name-${notice.id}`;
+  const url = doc?.state === 'filed' ? safeDriveUrl(doc.filed?.driveUrl) : null;
+  return (
+    <li class="doc-row">
+      <StateDot state="idle" />
+      <div class="doc-main">
+        <div class="doc-name" id={nameId}>
+          {notice.name}
+        </div>
+        <div class="muted doc-meta">
+          <span role="status">{duplicateText(doc)}</span>
+        </div>
+      </div>
+      {url && (
+        <a class="btn btn-secondary btn-small" href={url} target="_blank" rel="noopener noreferrer" aria-describedby={nameId}>
+          Open in Drive
+        </a>
+      )}
+      <button type="button" class="btn btn-secondary btn-small" aria-describedby={nameId} onClick={onDismiss}>
+        Dismiss
+      </button>
     </li>
   );
 }
