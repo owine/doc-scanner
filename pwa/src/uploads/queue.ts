@@ -89,9 +89,11 @@ export class UploadQueue {
    */
   private readonly buildErrors = new Map<string, string>();
   /**
-   * Uploads added since this page loaded. Only their first send can be told
-   * apart as the user's own repeat: a retry, or an upload left from an earlier
-   * visit, may be answered as a duplicate of its own earlier send.
+   * Uploads added since this page loaded, until a send of one may have reached
+   * the server (a transient failure: the answer, not the upload, may be what
+   * was lost). Only for these is a duplicate answer the user's own repeat; for
+   * the rest it may be the answer to that earlier send, or to one from an
+   * earlier visit. Not `attempts`: Retry resets it.
    */
   private readonly addedHere = new Set<string>();
   private notices: readonly DuplicateNotice[] = [];
@@ -257,6 +259,8 @@ export class UploadQueue {
     window.removeEventListener('offline', this.onConnection);
     if (this.timer !== null) clearTimeout(this.timer);
     this.timer = null;
+    // Sign-out: the file names go with the session.
+    this.notices = [];
   }
 
   /** Reads the stored queue once. A failed read is tried again by the next start() or add(). */
@@ -368,7 +372,7 @@ export class UploadQueue {
     }
     // Only now: until its local copy is gone, a scan must still read as on its way.
     if (item.scanId) this.sentScans.add(item.scanId);
-    if (result.duplicate && item.attempts === 0 && this.addedHere.has(item.id)) {
+    if (result.duplicate && this.addedHere.has(item.id)) {
       this.notices = [...this.notices, { id: item.id, name: item.name, documentId: result.id }];
     }
     this.addedHere.delete(item.id);
@@ -383,6 +387,7 @@ export class UploadQueue {
       this.paused = true;
       this.o.onUnauthorized?.();
     } else if (e.transient) {
+      this.addedHere.delete(item.id);
       const attempts = item.attempts + 1;
       const wait = BACKOFF_MS[Math.min(attempts, BACKOFF_MS.length) - 1]!;
       await this.save({ ...item, attempts, nextAttemptAt: this.now() + wait });

@@ -530,6 +530,8 @@ describe('InboxScreen uploads', () => {
     const region = await screen.findByRole('region', { name: 'Uploading' });
     expect(await within(region).findByText(/Already filed as Water Bill 2026-08 in \/Bills\/Water/)).toBeInTheDocument();
     expect(within(region).getByText('water.pdf')).toBeInTheDocument();
+    // Announced through the region that is always there, not one mounted with its text.
+    await waitFor(() => expect(screen.getAllByRole('status').find((el) => !region.contains(el))).toHaveTextContent('water.pdf was already uploaded.'));
     fireEvent.click(within(region).getByRole('button', { name: 'Dismiss' }));
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Uploading' })).toBeNull());
   });

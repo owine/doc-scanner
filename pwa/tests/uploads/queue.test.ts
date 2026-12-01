@@ -439,6 +439,52 @@ describe('UploadQueue duplicate notices', () => {
     expect(q.duplicates()).toEqual([]);
   });
 
+  it('says nothing when a manual Retry is answered as a duplicate after a send that may have landed', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    const send = vi.fn()
+      .mockRejectedValueOnce(new UploadError(0, 'network'))
+      .mockRejectedValueOnce(new UploadError(400, 'empty_file'))
+      .mockResolvedValueOnce({ id: 'doc-1', duplicate: true });
+    const q = make({ send });
+    q.start();
+    await q.add([file('a.pdf')]);
+    await vi.advanceTimersByTimeAsync(5_000);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(q.list()[0]).toMatchObject({ state: 'failed' });
+    await q.retry(q.list()[0]!.id);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(send).toHaveBeenCalledTimes(3);
+    expect(q.list()).toEqual([]);
+    expect(q.duplicates()).toEqual([]);
+  });
+
+  it('still tells the user after a refusal and a Retry, or a 401 and a new sign-in: neither reached the server', async () => {
+    const send = vi.fn()
+      .mockRejectedValueOnce(new UploadError(400, 'empty_file'))
+      .mockResolvedValueOnce({ id: 'doc-1', duplicate: true })
+      .mockRejectedValueOnce(new UploadError(401, 'not_authenticated'))
+      .mockResolvedValueOnce({ id: 'doc-2', duplicate: true });
+    const q = make({ send });
+    q.start();
+    await q.add([file('a.pdf')]);
+    await vi.waitFor(() => expect(q.list()[0]).toMatchObject({ state: 'failed' }));
+    await q.retry(q.list()[0]!.id);
+    await vi.waitFor(() => expect(q.duplicates().map((n) => n.documentId)).toEqual(['doc-1']));
+    await q.add([file('b.pdf')]);
+    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(3));
+    q.start();
+    await vi.waitFor(() => expect(q.duplicates().map((n) => n.documentId)).toEqual(['doc-1', 'doc-2']));
+  });
+
+  it('forgets every notice at sign-out', async () => {
+    const q = make({ send: vi.fn().mockResolvedValue({ id: 'doc-1', duplicate: true }) });
+    q.start();
+    await q.add([file('a.pdf')]);
+    await vi.waitFor(() => expect(q.duplicates()).toHaveLength(1));
+    q.stop();
+    expect(q.duplicates()).toEqual([]);
+  });
+
   it('forgets a notice when dismissed, and tells subscribers', async () => {
     const q = make({ send: vi.fn().mockResolvedValue({ id: 'doc-1', duplicate: true }) });
     q.start();

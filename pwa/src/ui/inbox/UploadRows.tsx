@@ -66,10 +66,13 @@ function duplicateText(doc: DocumentView | undefined): string {
   if (!doc) return 'Already uploaded.';
   if (doc.state === 'filed') {
     const folder = doc.filed?.folderPath ? ` in ${doc.filed.folderPath}` : '';
+    // The row's last change, which for a filed document is its filing: nothing writes a filed row after.
     const date = new Date(doc.updatedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
     return `Already filed as ${displayName(doc)}${folder} on ${date}.`;
   }
   if (doc.state === 'needs_review') return 'Already in your inbox, waiting for review.';
+  // The duplicate answer restarts a failed copy; the list may not show that yet.
+  if (doc.state === 'failed') return 'Already uploaded; trying it again.';
   const label = WAITING_LABEL[doc.state];
   return label ? `Already uploaded (${label}).` : 'Already uploaded.';
 }
@@ -92,9 +95,8 @@ export function DuplicateRow({ notice, doc, onDismiss }: DuplicateRowProps) {
         <div class="doc-name" id={nameId}>
           {notice.name}
         </div>
-        <div class="muted doc-meta">
-          <span role="status">{duplicateText(doc)}</span>
-        </div>
+        {/* Not a live region: the inbox announces it from one that is always there. */}
+        <div class="muted doc-meta">{duplicateText(doc)}</div>
       </div>
       {url && (
         <a class="btn btn-secondary btn-small" href={url} target="_blank" rel="noopener noreferrer" aria-describedby={nameId}>

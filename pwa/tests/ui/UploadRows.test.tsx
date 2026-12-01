@@ -129,7 +129,9 @@ describe('DuplicateRow', () => {
     const onDismiss = vi.fn();
     render(<ul><DuplicateRow notice={notice} doc={doc} onDismiss={onDismiss} /></ul>);
     const date = new Date('2026-11-16T15:28:34.117Z').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-    expect(screen.getByRole('status')).toHaveTextContent(`Already filed as Northwind Energy Bill in /Bills/Energy on ${date}.`);
+    expect(screen.getByText(`Already filed as Northwind Energy Bill in /Bills/Energy on ${date}.`)).toBeInTheDocument();
+    // The inbox's always-mounted live region announces it: one created with its text often isn't.
+    expect(screen.queryByRole('status')).toBeNull();
     expect(screen.getByRole('link', { name: 'Open in Drive' })).toHaveAttribute('href', 'https://drive.proton.me/u/0/s/file/1');
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(onDismiss).toHaveBeenCalledTimes(1);
@@ -138,17 +140,22 @@ describe('DuplicateRow', () => {
 
   it('points to a copy still waiting for review', () => {
     render(<ul><DuplicateRow notice={notice} doc={makeDoc({ id: 'doc-1', state: 'needs_review' })} onDismiss={() => {}} /></ul>);
-    expect(screen.getByRole('status')).toHaveTextContent('Already in your inbox, waiting for review.');
+    expect(screen.getByText('Already in your inbox, waiting for review.')).toBeInTheDocument();
     expect(screen.queryByRole('link')).toBeNull();
   });
 
   it('names the state of a copy still being worked on', () => {
     render(<ul><DuplicateRow notice={notice} doc={makeDoc({ id: 'doc-1', state: 'analyzing' })} onDismiss={() => {}} /></ul>);
-    expect(screen.getByRole('status')).toHaveTextContent('Already uploaded (Analysing…).');
+    expect(screen.getByText('Already uploaded (Analysing…).')).toBeInTheDocument();
   });
 
   it('still says so when the inbox has not loaded that document', () => {
     render(<ul><DuplicateRow notice={notice} doc={undefined} onDismiss={() => {}} /></ul>);
-    expect(screen.getByRole('status')).toHaveTextContent('Already uploaded.');
+    expect(screen.getByText('Already uploaded.')).toBeInTheDocument();
+  });
+
+  it('says a failed earlier copy is being tried again, as the duplicate answer restarts it', () => {
+    render(<ul><DuplicateRow notice={notice} doc={makeDoc({ id: 'doc-1', state: 'failed' })} onDismiss={() => {}} /></ul>);
+    expect(screen.getByText('Already uploaded; trying it again.')).toBeInTheDocument();
   });
 });
