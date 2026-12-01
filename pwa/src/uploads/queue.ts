@@ -41,6 +41,15 @@ export interface NewUpload {
   scanId?: string;
 }
 
+/** A file the server already had: nothing new appears in the inbox, so the user is told. */
+export interface DuplicateNotice {
+  /** The upload's id. */
+  id: string;
+  name: string;
+  /** The document the server already holds. */
+  documentId: string;
+}
+
 export interface UploadQueueOptions {
   store?: UploadStorage;
   send?: (input: SendInput, onProgress: (fraction: number) => void) => Promise<SendResult>;
@@ -79,6 +88,15 @@ export class UploadQueue {
    * comes back fresh once the build gives up its claim.
    */
   private readonly buildErrors = new Map<string, string>();
+  /**
+   * Uploads added since this page loaded, until a send of one may have reached
+   * the server (a transient failure: the answer, not the upload, may be what
+   * was lost). Only for these is a duplicate answer the user's own repeat; for
+   * the rest it may be the answer to that earlier send, or to one from an
+   * earlier visit. Not `attempts`: Retry resets it.
+   */
+  private readonly addedHere = new Set<string>();
+  private notices: readonly DuplicateNotice[] = [];
   private readonly store: UploadStorage;
   private readonly send: NonNullable<UploadQueueOptions['send']>;
   private readonly now: () => number;
@@ -110,6 +128,16 @@ export class UploadQueue {
 
   isSending(id: string): boolean {
     return this.active === id;
+  }
+
+  /** Files the server already had, until dismissed. Kept for this page load only. */
+  duplicates(): readonly DuplicateNotice[] {
+    return this.notices;
+  }
+
+  dismissDuplicate(id: string): void {
+    this.notices = this.notices.filter((n) => n.id !== id);
+    this.emit();
   }
 
   /** Why the scan's last send failed before it could be queued, if it did. */
@@ -149,6 +177,7 @@ export class UploadQueue {
           nextAttemptAt: now,
         };
         await this.store.put(item);
+        this.addedHere.add(item.id);
         this.items = [...this.items, item];
       }
     } finally {
@@ -202,6 +231,7 @@ export class UploadQueue {
   async remove(id: string): Promise<boolean> {
     if (this.active === id) return false;
     this.items = this.items.filter((i) => i.id !== id);
+    this.addedHere.delete(id);
     this.emit();
     await this.store.remove(id);
     return true;
@@ -229,6 +259,8 @@ export class UploadQueue {
     window.removeEventListener('offline', this.onConnection);
     if (this.timer !== null) clearTimeout(this.timer);
     this.timer = null;
+    // Sign-out: the file names go with the session.
+    this.notices = [];
   }
 
   /** Reads the stored queue once. A failed read is tried again by the next start() or add(). */
@@ -340,6 +372,10 @@ export class UploadQueue {
     }
     // Only now: until its local copy is gone, a scan must still read as on its way.
     if (item.scanId) this.sentScans.add(item.scanId);
+    if (result.duplicate && this.addedHere.has(item.id)) {
+      this.notices = [...this.notices, { id: item.id, name: item.name, documentId: result.id }];
+    }
+    this.addedHere.delete(item.id);
     this.items = this.items.filter((i) => i.id !== item.id);
   }
 
@@ -351,6 +387,7 @@ export class UploadQueue {
       this.paused = true;
       this.o.onUnauthorized?.();
     } else if (e.transient) {
+      this.addedHere.delete(item.id);
       const attempts = item.attempts + 1;
       const wait = BACKOFF_MS[Math.min(attempts, BACKOFF_MS.length) - 1]!;
       await this.save({ ...item, attempts, nextAttemptAt: this.now() + wait });

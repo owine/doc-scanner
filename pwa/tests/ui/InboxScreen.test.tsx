@@ -523,6 +523,19 @@ describe('InboxScreen uploads', () => {
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Uploading' })).toBeNull());
   });
 
+  it('says when an added file is one already filed, until dismissed', async () => {
+    const filed = makeDoc({ state: 'filed', filed: { name: 'Water Bill 2026-08', folderPath: '/Bills/Water', driveNodeUid: 'v~9', driveUrl: null } });
+    setup([filed], {}, vi.fn().mockResolvedValue({ id: filed.id, duplicate: true }));
+    fireEvent.change(fileInput(), { target: { files: [pdf('water.pdf')] } });
+    const region = await screen.findByRole('region', { name: 'Uploading' });
+    expect(await within(region).findByText(/Already filed as Water Bill 2026-08 in \/Bills\/Water/)).toBeInTheDocument();
+    expect(within(region).getByText('water.pdf')).toBeInTheDocument();
+    // Announced through the region that is always there, not one mounted with its text.
+    await waitFor(() => expect(screen.getAllByRole('status').find((el) => !region.contains(el))).toHaveTextContent('water.pdf was already uploaded.'));
+    fireEvent.click(within(region).getByRole('button', { name: 'Dismiss' }));
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Uploading' })).toBeNull());
+  });
+
   it('says which files wait, and which wait for a connection, as it comes and goes', async () => {
     setup([]);
     fireEvent.change(fileInput(), { target: { files: [pdf('a.pdf'), pdf('b.pdf')] } });

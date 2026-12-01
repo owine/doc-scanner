@@ -15,7 +15,7 @@ import { ReviewCard } from './ReviewCard.js';
 import type { ScansStore } from '../../scanner/scans-store.js';
 import { useUploads, type UploadQueue } from '../../uploads/queue.js';
 import { sendScanToInbox, useDeviceScans } from '../../uploads/scans.js';
-import { DeviceScanRow, UploadRow } from './UploadRows.js';
+import { DeviceScanRow, DuplicateRow, UploadRow } from './UploadRows.js';
 import { LockedBanner } from './LockedBanner.js';
 import { nudgeDismissed, storeNudgeDismissal } from './nudge.js';
 
@@ -81,6 +81,19 @@ export function InboxScreen({
 }: InboxScreenProps) {
   const { docs, loaded, error } = useDocuments(sync);
   const pending = useUploads(uploads);
+  // Read on each render: useUploads re-renders on every queue change, notices included.
+  const duplicates = uploads.duplicates();
+  // Each notice is announced once, when it arrives, from the always-mounted
+  // status region. Those there on arrival at the inbox (back from the
+  // scanner, say) were announced before.
+  const [announcedNotices] = useState(() => new Set(duplicates.map((n) => n.id)));
+  const [duplicateAnnouncement, setDuplicateAnnouncement] = useState('');
+  useEffect(() => {
+    const fresh = duplicates.filter((n) => !announcedNotices.has(n.id));
+    if (fresh.length === 0) return;
+    for (const n of fresh) announcedNotices.add(n.id);
+    setDuplicateAnnouncement(fresh.map((n) => `${n.name} was already uploaded.`).join(' '));
+  }, [duplicates]);
   const device = useDeviceScans(scans, uploads);
   const fileInput = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -324,6 +337,7 @@ export function InboxScreen({
 
       {/* Always rendered: a live region added together with its text is often not announced. */}
       <div role="status">
+        {duplicateAnnouncement !== '' && <p class="visually-hidden">{duplicateAnnouncement}</p>}
         {addError && <p class="warn">{addError}</p>}
         {Boolean(error) && loaded && (
           <p class="warn">
@@ -371,9 +385,17 @@ export function InboxScreen({
         </div>
       )}
 
-      {pending.length > 0 && (
+      {(pending.length > 0 || duplicates.length > 0) && (
         <Section id="uploading" title="Uploading">
           {pending.map((item) => <UploadRow key={item.id} item={item} queue={uploads} />)}
+          {duplicates.map((notice) => (
+            <DuplicateRow
+              key={notice.id}
+              notice={notice}
+              doc={docs.find((d) => d.id === notice.documentId)}
+              onDismiss={() => uploads.dismissDuplicate(notice.id)}
+            />
+          ))}
         </Section>
       )}
 
