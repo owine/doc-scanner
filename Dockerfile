@@ -11,7 +11,7 @@
 # `FROM alpine:` minor (see the NOTE in the runtime stage).
 # The stage is not named `node`: with a dropped `AS`, `FROM node` would quietly
 # pull node:latest instead of failing.
-FROM node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS node-toolchain
+FROM node:26.14.0-alpine3.24@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS node-toolchain
 
 FROM node-toolchain AS deps
 WORKDIR /app
@@ -21,7 +21,7 @@ WORKDIR /app
 # The pnpm package's install script links the native pnpm 12 binary for this
 # platform, so it is allowed by name (npm 11 warns that scripts outside
 # `allowScripts` will be blocked); runs before .npmrc is copied.
-ARG PNPM_VERSION=12.24.0
+ARG PNPM_VERSION=12.25.1
 RUN npm install -g --allow-scripts=pnpm pnpm@${PNPM_VERSION} && pnpm --version
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY server/package.json ./server/
