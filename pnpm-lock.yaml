@@ -252,8 +252,8 @@ importers:
         specifier: 2.2.0
         version: 2.2.0(@types/node@26.6.11)(typescript@7.0.2)
       '@protontech/drive-sdk':
-        specifier: 0.24.0
-        version: 0.24.0(@protontech/crypto@2.2.0(@types/node@26.6.11)(typescript@7.0.2))
+        specifier: 0.25.0
+        version: 0.25.0(@protontech/crypto@2.2.0(@types/node@26.6.11)(typescript@7.0.2))
       '@sentry/hono':
         specifier: 11.21.0
         version: 11.21.0(@sentry/node@11.21.0)(hono@4.13.23)
@@ -406,8 +406,8 @@ packages:
     resolution: {integrity: sha512-/XKpKDakL//LZ66bq1XsZOswuqeI5MZqPLDu18o3XdkU1fNJ7bdPtzgnc4ZNS+bBGHV0FJG8jjb8SwcC3nNVQQ==}
     engines: {node: '>=6.9.0'}
 
-  '@boltffi/runtime@0.31.1':
-    resolution: {integrity: sha512-yo9jK8vSKrTW5/SU5J3zB3QuhCx3Z5m/jrX5CyCWIkVKHokv5hNgjz4urFj23aXHR46aItz2F5cOIs/m+TYKIg==}
+  '@boltffi/runtime@0.32.1':
+    resolution: {integrity: sha512-qVBsJf2exxcWe/Ewcunh9dPkMjdq2RBThIfQfVN9kbCQDzlB95pl57EfV5pEyP5FWd4Zt8MayUfLNmfDarTEBw==}
 
   '@cantoo/pdf-lib@2.11.1':
     resolution: {integrity: sha512-lYuRJFfXgoP8WVE8HYSeoLfDcnSXmjMLmdZS7YvmYHngbcZfiqDOruHrZBqjYizkrNa4ad1yW4WCrPYyb26T3Q==}
@@ -766,10 +766,6 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@noble/hashes@1.8.0':
-    resolution: {integrity: sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A==}
-    engines: {node: ^14.21.3 || >=16}
-
   '@noble/hashes@2.4.0':
     resolution: {integrity: sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA==}
     engines: {node: '>= 20.19.0'}
@@ -949,8 +945,8 @@ packages:
   '@protontech/crypto@2.2.0':
     resolution: {integrity: sha512-WjoNBMn07LxnYE6QLgniEnNfP0Apmvqgi8P48udFtvAxhSnVwiHqmXxMaVHJxBRaJev/DlOKJ67OGYj+3yGYPA==}
 
-  '@protontech/drive-sdk@0.24.0':
-    resolution: {integrity: sha512-A4h61EPWhq+9yYpE9VLOwnnlpTxjWSOWJHI9rrpjlDrUoQlWLT1ngw/6JUestAy2HsahkljcZk9h1EuKumjJ9g==}
+  '@protontech/drive-sdk@0.25.0':
+    resolution: {integrity: sha512-K79w055Hu51SPc+vdAiWDjPa3QJ5wOwLCbGfTuFVnWsmL8wi0/f+1Wf1xo3xa2pwQEqqOZmXiFef75OKqGomxQ==}
     peerDependencies:
       '@protontech/crypto': ^2.2.0
 
@@ -2227,7 +2223,7 @@ snapshots:
       '@babel/helper-string-parser': 7.29.15
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@boltffi/runtime@0.31.1': {}
+  '@boltffi/runtime@0.32.1': {}
 
   '@cantoo/pdf-lib@2.11.1(html-entities@2.6.0)':
     dependencies:
@@ -2455,8 +2451,6 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@noble/hashes@1.8.0': {}
-
   '@noble/hashes@2.4.0': {}
 
   '@openpgp/web-stream-tools@0.3.1(@types/node@26.6.11)(typescript@7.0.2)':
@@ -2582,10 +2576,10 @@ snapshots:
       - '@types/node'
       - typescript
 
-  '@protontech/drive-sdk@0.24.0(@protontech/crypto@2.2.0(@types/node@26.6.11)(typescript@7.0.2))':
+  '@protontech/drive-sdk@0.25.0(@protontech/crypto@2.2.0(@types/node@26.6.11)(typescript@7.0.2))':
     dependencies:
-      '@boltffi/runtime': 0.31.1
-      '@noble/hashes': 1.8.0
+      '@boltffi/runtime': 0.32.1
+      '@noble/hashes': 2.4.0
       '@protontech/crypto': 2.2.0(@types/node@26.6.11)(typescript@7.0.2)
       comlink: 4.4.2
       ttag: 1.8.12
