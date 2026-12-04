@@ -2,11 +2,11 @@
 
 # The one Node reference: the build stages run on it, and the runtime stage
 # copies only its `node` binary (no npm, npx or headers). The Alpine line is
-# written into the tag (`-alpine3.24`), not left floating: the arm64 binary is
+# written into the tag (`-alpine3.25`), not left floating: the arm64 binary is
 # compiled on that line and links the runtime's libstdc++, so it must never get
 # ahead of the runtime's `alpine:` line. A floating `-alpine` tag let a node
 # bump or a digest refresh move it unreviewed. With the suffix, node bumps and
-# digest refreshes stay on 3.24, and the shared :alpine preset moves the line
+# digest refreshes stay on 3.25, and the shared :alpine preset moves the line
 # only in its manually reviewed `alpine line` PR, together with the runtime
 # `FROM alpine:` minor (see the NOTE in the runtime stage).
 # The stage is not named `node`: with a dropped `AS`, `FROM node` would quietly
@@ -70,12 +70,12 @@ LABEL org.opencontainers.image.title="doc-scanner" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.vendor="owine"
 
-# tini pinned to its Alpine 3.24 repo version for deterministic builds; Renovate
+# tini pinned to its Alpine 3.25 repo version for deterministic builds; Renovate
 # extracts this `apk add` pin natively (datasource `apk`) and looks it up against
 # the registryUrls branch in renovate.json.
-# NOTE: the Alpine line (3.24) is written in four places that move together:
-# the `alpine:` tag above, the `-alpine3.24` suffix on the node-toolchain tag,
-# `branch=v3.24` in renovate.json and `alpine-branch: v3.24` in
+# NOTE: the Alpine line (3.25) is written in four places that move together:
+# the `alpine:` tag above, the `-alpine3.25` suffix on the node-toolchain tag,
+# `branch=v3.25` in renovate.json and `alpine-branch: v3.25` in
 # .github/workflows/apk-arch-rerun.yml. Renovate moves the first two in one
 # manually reviewed `alpine line` PR (the shared :alpine preset); on that PR,
 # bump `branch=`, `alpine-branch` and the apk pins below by hand. The build
@@ -89,7 +89,7 @@ LABEL org.opencontainers.image.title="doc-scanner" \
 # They add about 319 MB (measured 2026-10-12). Their own dependencies
 # (Tesseract, Python, qpdf, pikepdf, Pillow, jbig2enc, pngquant, unpaper) are
 # pulled in unpinned, so they follow the pinned versions. Renovate's `apk`
-# datasource bumps these pins too (renovate.json, `branch=v3.24`, `community`
+# datasource bumps these pins too (renovate.json, `branch=v3.25`, `community`
 # merged), and CI's smoke step runs every bump against the real tools.
 #
 # APK_CLOSURE is a cache key, not a setting: CI passes a hash of the package
@@ -99,12 +99,12 @@ LABEL org.opencontainers.image.title="doc-scanner" \
 # for local builds.
 ARG APK_CLOSURE=
 RUN apk add --no-cache \
-  libstdc++=15.2.0-r5 \
-  libgcc=15.2.0-r5 \
-  libatomic=15.2.0-r5 \
+  libstdc++=15.2.0-r9 \
+  libgcc=15.2.0-r9 \
+  libatomic=15.2.0-r9 \
   tini=0.19.0-r3 \
   ocrmypdf=16.11.1-r2 \
-  tesseract-ocr-data-eng=5.5.2-r0 \
+  tesseract-ocr-data-eng=5.5.5-r0 \
   py3-img2pdf=0.6.3-r1 \
   ghostscript=10.08.0-r0
 # After the apk layer, so a Node bump doesn't reinstall the OCR tools.
