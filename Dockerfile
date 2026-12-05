@@ -73,14 +73,14 @@ LABEL org.opencontainers.image.title="doc-scanner" \
 # tini pinned to its Alpine 3.25 repo version for deterministic builds; Renovate
 # extracts this `apk add` pin natively (datasource `apk`) and looks it up against
 # the registryUrls branch in renovate.json.
-# NOTE: the Alpine line (3.25) is written in four places that move together:
-# the `alpine:` tag above, the `-alpine3.25` suffix on the node-toolchain tag,
-# `branch=v3.25` in renovate.json and `alpine-branch: v3.25` in
-# .github/workflows/apk-arch-rerun.yml. Renovate moves the first two in one
+# NOTE: the Alpine line (3.25) is written in three places that move together:
+# the `alpine:` tag above, the `-alpine3.25` suffix on the node-toolchain tag
+# and `branch=v3.25` in renovate.json. Renovate moves the first two in one
 # manually reviewed `alpine line` PR (the shared :alpine preset); on that PR,
-# bump `branch=`, `alpine-branch` and the apk pins below by hand. The build
-# fails loudly while the pins and `branch=` disagree with the base; a stale
-# alpine-branch fails silently (arch-lag failures are just never rerun).
+# bump `branch=` and the apk pins below by hand. The build fails loudly while
+# the pins and `branch=` disagree with the base.
+# .github/workflows/apk-arch-rerun.yml reads the line from the `alpine:` tag
+# above, so it needs no edit.
 # libstdc++, libgcc and libatomic are what the copied node binary links
 # against (ldd: libatomic on amd64 only, pinned on both so the RUN is the same
 # everywhere); node:*-alpine installs them itself, plain Alpine does not.
