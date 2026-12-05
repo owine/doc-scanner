@@ -78,7 +78,9 @@ LABEL org.opencontainers.image.title="doc-scanner" \
 # and `branch=v3.25` in renovate.json. Renovate moves the first two in one
 # manually reviewed `alpine line` PR (the shared :alpine preset); on that PR,
 # bump `branch=` and the apk pins below by hand. The build fails loudly while
-# the pins and `branch=` disagree with the base.
+# the pins disagree with the base; a stale `branch=` doesn't break it. Renovate
+# then looks the pins up on the old line, so their updates quietly stop, and it
+# shows only when the base line drops a pinned build and the build fails.
 # .github/workflows/apk-arch-rerun.yml reads the line from the `alpine:` tag
 # above, so it needs no edit.
 # libstdc++, libgcc and libatomic are what the copied node binary links
