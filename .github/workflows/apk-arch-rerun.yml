@@ -5,15 +5,16 @@ name: apk arch-lag rerun
 # amd64) with `unable to select packages`. This reruns such a ci.yml build's
 # failed jobs once every `apk add` pin in the Dockerfile is on every
 # architecture. The logic lives in owine/renovate-config (README, "apk
-# architecture lag"); this is its caller stub, and it follows `@main` like the
-# Renovate presets do.
+# architecture lag"); this is its caller stub. Unlike the presets, it is
+# pinned by digest: Renovate turns `@main` into `@<sha> # main` and proposes a
+# bump when renovate-config's main moves. The bump soaks 3 days and can sit
+# under the Dependency Dashboard's Pending Status Checks for weeks; tick it
+# there to pick up a workflow change now.
 #
-# alpine-branch is one of four places the Alpine line is written. Renovate's
-# `alpine line` PR moves the Dockerfile's runtime `FROM alpine:` tag and the
-# node tag's `-alpineX.Y` suffix; on that PR, bump this by hand together with
-# `branch=` in renovate.json's apk registryUrls (see the NOTE in the
-# Dockerfile). A stale value fails safe: pins read as missing and nothing is
-# rerun.
+# The Alpine line isn't passed in: the workflow reads it from each PR head's
+# Dockerfile (the runtime `FROM alpine:X.Y`), so an `alpine line` PR is checked
+# against the new line. It fails the run if the default branch's Dockerfile
+# names no line, or two.
 #
 # Not a PR check: it never runs on pull_request, so it is not in the ruleset's
 # required checks.
@@ -34,7 +35,6 @@ jobs:
     with:
       workflow: ci.yml          # the workflow that builds the image on PRs
       dockerfile: Dockerfile
-      alpine-branch: v3.25      # same as branch= in the apk registryUrls
       # arches: x86_64 aarch64  (default; Alpine's names, not Docker's)
       # components: main community  (default)
       # dry-run: true           (log only; use it for the first dispatch)
