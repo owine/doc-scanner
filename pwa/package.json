@@ -24,7 +24,7 @@
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/preact": "3.2.6",
     "@types/node": "26.6.11",
-    "fake-indexeddb": "6.2.8",
+    "fake-indexeddb": "6.2.9",
     "happy-dom": "21.0.4",
     "typescript": "7.0.2",
     "vite": "8.4.1",
