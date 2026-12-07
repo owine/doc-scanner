@@ -19,6 +19,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
+      - name: Lint Dockerfile
+        # Here, not in docker-build (that would run it once per platform), and
+        # before the install so a lint failure stops the job early.
+        uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387  # v3.5.0
+        with:
+          dockerfile: Dockerfile
+          failure-threshold: warning
+
       - name: Setup pnpm, Node, and install
         # v3 does the whole trio in one step: it installs pnpm (version from
         # `packageManager`), auto-detects the Node version from `.nvmrc`, and
