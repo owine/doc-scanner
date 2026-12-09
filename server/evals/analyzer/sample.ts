@@ -103,8 +103,9 @@ function sample(tree: TreeFolder[], cfg: SampleConfig, n: number, rand: () => nu
 const MACHINE_NAME = /^(img|dsc|pxl|scan|document|screenshot|file|download)[ _-]?\d|\d{8,}|^[\w-]+_[\w-]+_[\w-]+$/i;
 
 function reviewSheet(cases: EvalCase[]): string {
-  // Backslashes first, so a name's own `\|` can't cancel the escape added to its pipe.
-  const cell = (s: string) => s.replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
+  // CommonMark lets a backslash escape any ASCII punctuation, so escaping all of it
+  // (backslash and the table's pipe included) shows every name literally.
+  const cell = (s: string) => s.replace(/[!-/:-@[-`{-~]/g, '\\$&');
   const rows = cases.map(
     (c) =>
       `| ${c.id} | ${cell(c.expectedFolderPath)} | ${cell(c.expectedName)} | ${c.mimeType} | ${c.siblingCount} | ${
