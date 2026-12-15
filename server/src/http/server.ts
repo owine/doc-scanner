@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
+import { routePath } from 'hono/route';
 import { serveStatic } from '@hono/node-server/serve-static';
 import * as Sentry from '@sentry/hono/node';
 import { sentry } from '@sentry/hono/node';
@@ -55,7 +56,7 @@ export function createApp(deps: AppDeps): Hono {
   // from there (its beforeSend scrubbing applies as before).
   app.onError((err, c) => {
     if (err instanceof HTTPException) return err.getResponse();
-    logger.error({ errName: errorName(err), method: c.req.method, route: c.req.routePath }, 'unhandled route error');
+    logger.error({ errName: errorName(err), method: c.req.method, route: routePath(c) }, 'unhandled route error');
     return c.json({ error: 'internal' }, 500);
   });
   // Nothing may frame the app, on any response (API, static, fallback, error):
