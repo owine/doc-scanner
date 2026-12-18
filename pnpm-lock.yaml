@@ -246,8 +246,8 @@ importers:
         specifier: 2.11.1
         version: 2.11.1(html-entities@2.6.0)
       '@hono/node-server':
-        specifier: 2.1.11
-        version: 2.1.11(hono@5.0.2)
+        specifier: 2.1.12
+        version: 2.1.12(hono@5.0.3)
       '@protontech/crypto':
         specifier: 2.2.0
         version: 2.2.0(@types/node@26.6.12)(typescript@7.0.2)
@@ -256,7 +256,7 @@ importers:
         version: 0.25.0(@protontech/crypto@2.2.0(@types/node@26.6.12)(typescript@7.0.2))
       '@sentry/hono':
         specifier: 11.27.0
-        version: 11.27.0(@sentry/node@11.27.0)(hono@5.0.2)
+        version: 11.27.0(@sentry/node@11.27.0)(hono@5.0.3)
       '@sentry/node':
         specifier: 11.27.0
         version: 11.27.0
@@ -264,8 +264,8 @@ importers:
         specifier: 3.0.3
         version: 3.0.3
       hono:
-        specifier: 5.0.2
-        version: 5.0.2
+        specifier: 5.0.3
+        version: 5.0.3
       openpgp:
         specifier: 6.3.3
         version: 6.3.3(@openpgp/web-stream-tools@0.3.1(@types/node@26.6.12)(typescript@7.0.2))
@@ -579,8 +579,8 @@ packages:
   '@fontsource-variable/geist@5.3.1':
     resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
 
-  '@hono/node-server@2.1.11':
-    resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
+  '@hono/node-server@2.1.12':
+    resolution: {integrity: sha512-OgjlUO5pFUPNRYfymDdtefyUZyzD8cEf5PspbyL/zypoJpQnJVpkllrVA52JUhIM4te4f7atommq9hqij4MqHQ==}
     engines: {node: '>=20'}
     peerDependencies:
       hono: ^4 || ^5.0.0-0
@@ -1570,8 +1570,8 @@ packages:
   help-me@5.0.0:
     resolution: {integrity: sha512-7xgomUX6ADmcYzFik0HzAxh/73YlKR9bmFzf51CZwR+b6YtzU2m0u49hQCqV6SvlqIqsaxovfwdvbnsw3b/zpg==}
 
-  hono@5.0.2:
-    resolution: {integrity: sha512-vaAqPgcBs82Oe037YZbFX8gzufCZ6iUQWuRRbAdOI1Gw2CWXaJ0Ytdi0BAFyiKfMn6t7HimkOWtpldE9ne547w==}
+  hono@5.0.3:
+    resolution: {integrity: sha512-2xMH6gh8+aX9cAOtx+IflNZIwEHP5tvs7ENACWW07kyAIAdSqKl3XkfcTvZLfIgmAuPvhOSVcCW6toMOMpHANw==}
     engines: {node: '>=22.12.0'}
 
   html-entities@2.6.0:
@@ -2319,9 +2319,9 @@ snapshots:
 
   '@fontsource-variable/geist@5.3.1': {}
 
-  '@hono/node-server@2.1.11(hono@5.0.2)':
+  '@hono/node-server@2.1.12(hono@5.0.3)':
     dependencies:
-      hono: 5.0.2
+      hono: 5.0.3
 
   '@img/colour@1.1.0': {}
 
@@ -2688,11 +2688,11 @@ snapshots:
     dependencies:
       '@sentry/core': 11.27.0
 
-  '@sentry/hono@11.27.0(@sentry/node@11.27.0)(hono@5.0.2)':
+  '@sentry/hono@11.27.0(@sentry/node@11.27.0)(hono@5.0.3)':
     dependencies:
       '@sentry/core': 11.27.0
       '@sentry/server-utils': 11.27.0
-      hono: 5.0.2
+      hono: 5.0.3
     optionalDependencies:
       '@sentry/node': 11.27.0
 
@@ -3053,7 +3053,7 @@ snapshots:
 
   happy-dom@21.0.4:
     dependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
       '@types/whatwg-mimetype': 3.0.2
       '@types/ws': 8.18.2
       buffer-image-size: 0.6.4
@@ -3068,7 +3068,7 @@ snapshots:
 
   help-me@5.0.0: {}
 
-  hono@5.0.2: {}
+  hono@5.0.3: {}
 
   html-entities@2.6.0: {}
 
