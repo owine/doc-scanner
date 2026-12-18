@@ -246,8 +246,8 @@ importers:
         specifier: 2.11.1
         version: 2.11.1(html-entities@2.6.0)
       '@hono/node-server':
-        specifier: 2.1.12
-        version: 2.1.12(hono@5.0.3)
+        specifier: 2.1.13
+        version: 2.1.13(hono@5.0.3)
       '@protontech/crypto':
         specifier: 2.2.0
         version: 2.2.0(@types/node@26.6.12)(typescript@7.0.2)
@@ -579,8 +579,8 @@ packages:
   '@fontsource-variable/geist@5.3.1':
     resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
 
-  '@hono/node-server@2.1.12':
-    resolution: {integrity: sha512-OgjlUO5pFUPNRYfymDdtefyUZyzD8cEf5PspbyL/zypoJpQnJVpkllrVA52JUhIM4te4f7atommq9hqij4MqHQ==}
+  '@hono/node-server@2.1.13':
+    resolution: {integrity: sha512-/GunSCimhJKMmv3jREzs5qk1DlWxjETtyxlqsQBSEsG7LUUeVpD2VEwrDsCqU4jdedRodnhJpOHW/64iugnQiw==}
     engines: {node: '>=20'}
     peerDependencies:
       hono: ^4 || ^5.0.0-0
@@ -2319,7 +2319,7 @@ snapshots:
 
   '@fontsource-variable/geist@5.3.1': {}
 
-  '@hono/node-server@2.1.12(hono@5.0.3)':
+  '@hono/node-server@2.1.13(hono@5.0.3)':
     dependencies:
       hono: 5.0.3
 
