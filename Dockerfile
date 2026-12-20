@@ -103,10 +103,8 @@ LABEL org.opencontainers.image.title="doc-scanner" \
 # busybox, busybox-binsh and ssl_client are TEMPORARY pull-forward pins for
 # CVE-2026-124747 (HIGH, fixed in 1.38.0-r12): alpine:3.25.1 ships 1.38.0-r9.
 # All three are pinned because busybox-binsh and ssl_client require the exact
-# busybox version. Remove them once the base `alpine:` image ships >= r12.
-# Nothing checks for that (no image scan, no pin-satisfied check), so removal
-# is manual: on a base image bump, run
-# `docker run --rm --entrypoint apk alpine:<tag> info -v | grep busybox`.
+# busybox version. Remove them once the base `alpine:` image ships >= r12:
+# the apk-pin-satisfied issue flags when the base ships >= r12.
 ARG APK_CLOSURE=
 RUN apk add --no-cache \
   libstdc++=15.2.0-r9 \
