@@ -95,10 +95,18 @@ LABEL org.opencontainers.image.title="doc-scanner" \
 # merged), and CI's smoke step runs every bump against the real tools.
 #
 # APK_CLOSURE is a cache key, not a setting: CI passes a hash of the package
-# set this `apk add` resolves to today (about 190 packages from 8 pins), so the
-# layer rebuilds when an unpinned dependency gets a new build instead of the
+# set this `apk add` resolves to today (about 190 packages from 11 pins), so
+# the layer rebuilds when an unpinned dependency gets a new build instead of the
 # gha cache shipping the old one until a pin or the base digest moves. Empty
 # for local builds.
+#
+# busybox, busybox-binsh and ssl_client are TEMPORARY pull-forward pins for
+# CVE-2026-124747 (HIGH, fixed in 1.38.0-r12): alpine:3.25.1 ships 1.38.0-r9.
+# All three are pinned because busybox-binsh and ssl_client require the exact
+# busybox version. Remove them once the base `alpine:` image ships >= r12.
+# Nothing checks for that (no image scan, no pin-satisfied check), so removal
+# is manual: on a base image bump, run
+# `docker run --rm --entrypoint apk alpine:<tag> info -v | grep busybox`.
 ARG APK_CLOSURE=
 RUN apk add --no-cache \
   libstdc++=15.2.0-r9 \
@@ -108,7 +116,10 @@ RUN apk add --no-cache \
   ocrmypdf=16.11.1-r2 \
   tesseract-ocr-data-eng=5.5.5-r0 \
   py3-img2pdf=0.6.3-r1 \
-  ghostscript=10.08.0-r0
+  ghostscript=10.08.0-r0 \
+  busybox=1.38.0-r13 \
+  busybox-binsh=1.38.0-r13 \
+  ssl_client=1.38.0-r13
 # After the apk layer, so a Node bump doesn't reinstall the OCR tools.
 COPY --from=node-toolchain /usr/local/bin/node /usr/local/bin/node
 COPY --from=prod-deps /app/node_modules ./node_modules
