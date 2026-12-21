@@ -292,27 +292,52 @@ describe('redactExact', () => {
 describe('scrubEvent on pathological input', () => {
   // Error messages can embed base64, PGP armor or a JSON body. beforeSend runs
   // synchronously on the main thread, so scrubbing must stay linear-ish.
-  for (const [label, token] of [
-    ['base64', 'QUJD'.repeat(25_000)],
-    ['one long word', 'a'.repeat(100_000)],
-    ['an @ with no TLD', `${'a'.repeat(50_000)}@${'a'.repeat(50_000)}`],
-  ] as const) {
-    it(`scrubs a 100 KB ${label} message quickly`, () => {
+  //
+  // These tests compare timings rather than hold them to a wall-clock budget,
+  // which a loaded CI machine can miss. Each takes the fastest of a few runs:
+  // load only ever adds time, so the minimum is the cleanest sample.
+  function fastestMs(fn: () => void, runs = 5): number {
+    let best = Infinity;
+    for (let i = 0; i < runs; i++) {
       const started = performance.now();
-      scrubEvent({ type: undefined, message: token, exception: { values: [{ type: 'Error', value: token }] } });
-      expect(performance.now() - started).toBeLessThan(100);
+      fn();
+      best = Math.min(best, performance.now() - started);
+    }
+    return best;
+  }
+
+  // Input past the cap must cost nothing: the patterns only ever see the
+  // first SCRUB_WINDOW characters. With the cap in place 25 KB and 100 KB take
+  // the same ~4 ms; with it removed they take ~45 ms and ~180 ms (and ~30 s
+  // with an unbounded pattern too), so 4x the input fails "under 2x the time".
+  // The 10 ms keeps sub-millisecond jitter from deciding the ratio.
+  for (const [label, token] of [
+    ['a base64 message', (n: number) => 'QUJD'.repeat(n / 4)],
+    ['one long word', (n: number) => 'a'.repeat(n)],
+    ['an @ with no TLD', (n: number) => `${'a'.repeat(n / 2)}@${'a'.repeat(n / 2)}`],
+  ] as const) {
+    it(`scrubs ${label} in time that does not grow past the cap`, () => {
+      const scrubMs = (n: number) => {
+        const text = token(n);
+        return fastestMs(() => scrubEvent({ type: undefined, message: text, exception: { values: [{ type: 'Error', value: text }] } }));
+      };
+      const small = scrubMs(25_000);
+      const large = scrubMs(100_000);
+
+      expect(large).toBeLessThan(2 * small + 10);
     });
   }
 
   // This guards only against a catastrophic (e.g. exponential) pattern: under
-  // the cap even a quadratic one stays fast. Unbounding EMAIL's quantifiers
-  // measured ~35 ms here, still passing. Bounded input is what defends
-  // against quadratic patterns, and the 100 KB tests above enforce it: with
-  // the cap removed they take ~180 ms, ~30 s with an unbounded pattern too.
+  // the cap even a quadratic one stays fast. It runs in ~9 ms; unbounding
+  // EMAIL's quantifiers measured ~35 ms, still passing. The budget is 100x
+  // the normal time so a loaded machine cannot fail it, while exponential
+  // backtracking on 2000 characters would not finish at all. Bounded input is
+  // what defends against quadratic patterns, and the tests above enforce it.
   it('stays fast at the worst case under the cap, where every pattern still runs', () => {
     const started = performance.now();
     scrubEvent({ type: undefined, message: '\u201c'.repeat(1999), extra: { note: 'a.p '.repeat(499) } });
-    expect(performance.now() - started).toBeLessThan(100);
+    expect(performance.now() - started).toBeLessThan(1000);
   });
 
   it('redacts a quoted document name that straddles the cap, not just its tail', () => {

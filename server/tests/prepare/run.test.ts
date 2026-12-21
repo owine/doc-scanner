@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { MAX_OUTPUT_CHARS, runTool, ToolMissingError, ToolTimeoutError } from '../../src/prepare/run.js';
 
 const node = process.execPath;
@@ -51,28 +51,47 @@ describe('runTool', () => {
     const script = `
       const { spawn } = require('node:child_process');
       const g = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' });
-      process.stdout.write(String(g.pid));
+      process.stdout.write(g.pid + '\\n');
       setInterval(() => {}, 1000);`;
-    // Room for two Node start-ups on a loaded machine before the kill, and the
-    // pid may arrive in more than one chunk.
-    let out = '';
-    const started = Date.now();
-    await expect(
-      runTool(node, ['-e', script], { timeoutMs: 2000, onStdout: (s) => { out += s; } }),
-    ).rejects.toBeInstanceOf(ToolTimeoutError);
-    expect(Date.now() - started).toBeLessThan(5000);
-    const grandchild = Number(out);
-    expect(grandchild).toBeGreaterThan(0);
-    // The kill is delivered at once, but the exit can take a moment to show.
-    const alive = () => {
+    const alive = (pid: number) => {
       try {
-        process.kill(grandchild, 0);
+        process.kill(pid, 0);
         return true;
       } catch {
         return false;
       }
     };
-    for (const until = Date.now() + 3000; alive() && Date.now() < until; ) await new Promise((r) => setTimeout(r, 50));
-    expect(alive()).toBe(false); // gone
+    // The timeout is runTool's own setTimeout, so faking it lets the test fire
+    // it once the grandchild exists, however slowly the machine starts Node,
+    // rather than measure how long the kill took on the wall clock.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    let grandchild: number;
+    let run: Promise<unknown>;
+    try {
+      // The pid may arrive in more than one chunk; the newline ends it.
+      let out = '';
+      const pid = new Promise<number>((resolve) => {
+        run = runTool(node, ['-e', script], {
+          timeoutMs: 2000,
+          onStdout: (s) => {
+            out += s;
+            if (out.includes('\n')) resolve(Number(out));
+          },
+        });
+      });
+      grandchild = await pid;
+      expect(grandchild).toBeGreaterThan(0);
+
+      vi.advanceTimersByTime(1999);
+      expect(alive(grandchild)).toBe(true); // not killed before the timeout
+
+      vi.advanceTimersByTime(1);
+    } finally {
+      vi.useRealTimers();
+    }
+    await expect(run!).rejects.toBeInstanceOf(ToolTimeoutError);
+    // The kill is delivered at once, but the exit can take a moment to show.
+    for (const until = Date.now() + 3000; alive(grandchild) && Date.now() < until; ) await new Promise((r) => setTimeout(r, 50));
+    expect(alive(grandchild)).toBe(false); // gone
   }, 15_000);
 });

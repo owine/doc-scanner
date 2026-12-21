@@ -44,10 +44,10 @@ jobs:
         run: pnpm --filter @doc-scanner/server run typecheck
 
       - name: Test (server)
-        run: pnpm --filter @doc-scanner/server test
+        run: pnpm --filter @doc-scanner/server test --coverage
 
       - name: Test (pwa)
-        run: pnpm --filter @doc-scanner/pwa test
+        run: pnpm --filter @doc-scanner/pwa test --coverage
 
       - name: Build (pwa)
         run: pnpm --filter @doc-scanner/pwa run build
