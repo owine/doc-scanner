@@ -270,7 +270,11 @@ jobs:
     name: apk pin issue
     needs: docker-build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-26.04
+    # A light API and shell job (gh, sed, awk; no Docker), so it runs on the
+    # 1-vCPU ubuntu-slim container, well inside its 15-minute job kill. The
+    # label floats (no OS version in it), and Renovate deliberately doesn't
+    # track it.
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
       contents: read  # checkout; a job's permissions replace the workflow's
