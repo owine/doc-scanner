@@ -29,7 +29,7 @@ export default defineConfig({
       reporter: ['text-summary', 'html'],
       // The measured coverage minus 2, so a change that drops tested code
       // fails CI. Raise them as coverage grows.
-      thresholds: { statements: 81, branches: 78, functions: 82, lines: 82 },
+      thresholds: { statements: 85, branches: 81, functions: 85, lines: 87 },
     },
     server: {
       // @cantoo/pdf-lib >= 2.11 vendored @pdf-lib/standard-fonts, and its ESM build
