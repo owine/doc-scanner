@@ -25,9 +25,14 @@ export const VARIANTS: Record<string, { model: string; effort: Effort; threshold
   // Calibration check for production: the finalist with the prompt stating
   // the default auto-file threshold. Run with --reps 2.
   v6: { model: 'claude-haiku-5-5', effort: 'medium', threshold: 0.8, label: 'Haiku 5.5, medium effort, prompt states 0.80' },
+  // The successors to v2/v3/v5's models, at production's threshold so they
+  // compare with v6. v6's recorded rows were graded by Fable 5.1: re-grade or
+  // re-run it under the current judge before comparing scores.
+  v7: { model: 'claude-sonnet-5-6', effort: 'low', threshold: 0.8, label: 'Sonnet 5.6, low effort, prompt states 0.80' },
+  v8: { model: 'claude-opus-5-6', effort: 'low', threshold: 0.8, label: 'Opus 5.6, low effort, prompt states 0.80' },
 };
 
-const JUDGE_MODEL = process.env.JUDGE_MODEL ?? 'claude-fable-5-1';
+const JUDGE_MODEL = process.env.JUDGE_MODEL ?? 'claude-fable-5-2';
 
 // The runner owns retries (with jittered backoff, counted per row), so the
 // SDK must not retry underneath it.

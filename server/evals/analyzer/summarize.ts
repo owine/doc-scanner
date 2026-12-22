@@ -16,8 +16,11 @@ import { VARIANTS } from './harness.js';
 const PRICES: Record<string, { in: number; out: number; cacheRead: number }> = {
   'claude-haiku-5-5': { in: 0.1, out: 0.5, cacheRead: 0.01 },
   'claude-sonnet-5-5': { in: 2, out: 10, cacheRead: 0.1 },
+  'claude-sonnet-5-6': { in: 2, out: 10, cacheRead: 0.1 },
   'claude-opus-5-5': { in: 4, out: 20, cacheRead: 0.2 },
+  'claude-opus-5-6': { in: 4, out: 20, cacheRead: 0.2 },
   'claude-fable-5-1': { in: 10, out: 50, cacheRead: 0.25 },
+  'claude-fable-5-2': { in: 8, out: 40, cacheRead: 0.2 },
 };
 
 interface Usage {
