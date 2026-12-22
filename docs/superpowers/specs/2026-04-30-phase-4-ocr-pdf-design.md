@@ -2,7 +2,7 @@
 
 **Date:** 2026-04-30
 **Status:** Draft for review
-**Owner:** ow@mroliverwine.com (single-user personal project)
+**Owner:** owine (single-user personal project)
 **Predecessor:** [Phase 3 — Scanner Pipeline](2026-04-29-phase-3-scanner-pipeline-design.md) (tagged `phase-3-complete`)
 **Parent design:** [doc-scanner — overall design spec](2026-04-27-doc-scanner-design.md)
 

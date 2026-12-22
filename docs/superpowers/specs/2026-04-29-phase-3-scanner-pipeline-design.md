@@ -2,7 +2,7 @@
 
 **Date:** 2026-04-29
 **Status:** Draft for review
-**Owner:** ow@mroliverwine.com (single-user personal project)
+**Owner:** owine (single-user personal project)
 **Predecessor:** [Phase 2 — Drive Integration](../plans/2026-04-28-phase-2-drive-integration.md) (tagged `phase-2-complete`)
 **Parent design:** [doc-scanner — overall design spec](2026-04-27-doc-scanner-design.md)
 
