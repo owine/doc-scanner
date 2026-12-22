@@ -250,7 +250,7 @@ importers:
         version: 2.11.1(html-entities@2.6.0)
       '@hono/node-server':
         specifier: 2.1.13
-        version: 2.1.13(hono@5.0.3)
+        version: 2.1.13(hono@5.0.5)
       '@protontech/crypto':
         specifier: 2.2.0
         version: 2.2.0(@types/node@26.6.12)(typescript@7.1.2)
@@ -259,7 +259,7 @@ importers:
         version: 0.25.0(@protontech/crypto@2.2.0(@types/node@26.6.12)(typescript@7.1.2))
       '@sentry/hono':
         specifier: 11.28.0
-        version: 11.28.0(@sentry/node@11.28.0)(hono@5.0.3)
+        version: 11.28.0(@sentry/node@11.28.0)(hono@5.0.5)
       '@sentry/node':
         specifier: 11.28.0
         version: 11.28.0
@@ -267,8 +267,8 @@ importers:
         specifier: 3.0.3
         version: 3.0.3
       hono:
-        specifier: 5.0.3
-        version: 5.0.3
+        specifier: 5.0.5
+        version: 5.0.5
       openpgp:
         specifier: 6.3.3
         version: 6.3.3(@openpgp/web-stream-tools@0.3.1(@types/node@26.6.12)(typescript@7.1.2))
@@ -1603,8 +1603,8 @@ packages:
   help-me@5.0.0:
     resolution: {integrity: sha512-7xgomUX6ADmcYzFik0HzAxh/73YlKR9bmFzf51CZwR+b6YtzU2m0u49hQCqV6SvlqIqsaxovfwdvbnsw3b/zpg==}
 
-  hono@5.0.3:
-    resolution: {integrity: sha512-2xMH6gh8+aX9cAOtx+IflNZIwEHP5tvs7ENACWW07kyAIAdSqKl3XkfcTvZLfIgmAuPvhOSVcCW6toMOMpHANw==}
+  hono@5.0.5:
+    resolution: {integrity: sha512-mvf36xYOsOlniL5LK7y1wyFKoF3YjoMDn82/IXNgTsYy9XXkpgr3/sfasrgo+ezNMwFjdS9uTOIjiHvtSztumw==}
     engines: {node: '>=22.12.0'}
 
   html-entities@2.6.0:
@@ -2364,9 +2364,9 @@ snapshots:
 
   '@fontsource-variable/geist@5.3.1': {}
 
-  '@hono/node-server@2.1.13(hono@5.0.3)':
+  '@hono/node-server@2.1.13(hono@5.0.5)':
     dependencies:
-      hono: 5.0.3
+      hono: 5.0.5
 
   '@img/colour@1.1.0': {}
 
@@ -2733,11 +2733,11 @@ snapshots:
     dependencies:
       '@sentry/core': 11.28.0
 
-  '@sentry/hono@11.28.0(@sentry/node@11.28.0)(hono@5.0.3)':
+  '@sentry/hono@11.28.0(@sentry/node@11.28.0)(hono@5.0.5)':
     dependencies:
       '@sentry/core': 11.28.0
       '@sentry/server-utils': 11.28.0
-      hono: 5.0.3
+      hono: 5.0.5
     optionalDependencies:
       '@sentry/node': 11.28.0
 
@@ -3136,7 +3136,7 @@ snapshots:
 
   help-me@5.0.0: {}
 
-  hono@5.0.3: {}
+  hono@5.0.5: {}
 
   html-entities@2.6.0: {}
 
