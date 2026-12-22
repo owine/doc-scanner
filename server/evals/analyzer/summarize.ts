@@ -11,13 +11,13 @@ import { parseArgs } from 'node:util';
 import { DEFAULT_FLOW } from './cases.js';
 import { VARIANTS } from './harness.js';
 
-// $ per million tokens, first-party API. Cache writes bill at 1.25x input,
-// cache reads at 0.1x.
-const PRICES: Record<string, { in: number; out: number }> = {
-  'claude-haiku-5-5': { in: 0.1, out: 0.5 },
-  'claude-sonnet-5-5': { in: 2, out: 10 },
-  'claude-opus-5-5': { in: 4, out: 20 },
-  'claude-fable-5-1': { in: 10, out: 50 },
+// $ per million tokens, first-party API. Cache writes bill at 1.25x input;
+// the cache-read discount differs by model.
+const PRICES: Record<string, { in: number; out: number; cacheRead: number }> = {
+  'claude-haiku-5-5': { in: 0.1, out: 0.5, cacheRead: 0.01 },
+  'claude-sonnet-5-5': { in: 2, out: 10, cacheRead: 0.1 },
+  'claude-opus-5-5': { in: 4, out: 20, cacheRead: 0.2 },
+  'claude-fable-5-1': { in: 10, out: 50, cacheRead: 0.25 },
 };
 
 interface Usage {
@@ -44,9 +44,8 @@ function cost(model: string | undefined, u: Usage | undefined): number {
   if (!model || !u) return 0;
   const p = PRICES[model];
   if (!p) throw new Error(`no price for ${model}; add it to PRICES`);
-  const input =
-    u.input_tokens + 1.25 * (u.cache_creation_input_tokens ?? 0) + 0.1 * (u.cache_read_input_tokens ?? 0);
-  return (input * p.in + u.output_tokens * p.out) / 1e6;
+  const input = u.input_tokens + 1.25 * (u.cache_creation_input_tokens ?? 0);
+  return (input * p.in + (u.cache_read_input_tokens ?? 0) * p.cacheRead + u.output_tokens * p.out) / 1e6;
 }
 
 function readJsonl<T>(path: string): T[] {
