@@ -3,7 +3,7 @@
 **Date:** 2026-04-28
 **Status:** Draft for review
 **Phase:** 2 of 5 (Skeleton + Auth → **Drive Integration** → Scanner pipeline → Classification + confirmation → Outbox + offline)
-**Owner:** ow@mroliverwine.com (single-user personal project)
+**Owner:** owine (single-user personal project)
 **Reference:** [Project design spec](2026-04-27-doc-scanner-design.md)
 
 ## Goal

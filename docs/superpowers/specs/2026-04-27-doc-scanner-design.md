@@ -2,7 +2,7 @@
 
 **Date:** 2026-04-27
 **Status:** Draft for review
-**Owner:** ow@mroliverwine.com (single-user personal project)
+**Owner:** owine (single-user personal project)
 
 ## Goal
 
