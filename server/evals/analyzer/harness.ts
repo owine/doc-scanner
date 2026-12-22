@@ -168,7 +168,9 @@ export async function judgeName(c: EvalCase, proposed: string, folders: FolderCo
     ],
   });
   const judge = { judge_model: response.model, judge_usage: response.usage };
-  const text = response.content.find((b) => b.type === 'text');
+  // Any other stop (refusal, max_tokens, schema_enforcement_failed) can leave
+  // cut-off JSON; parsing it would throw an error without the billed usage.
+  const text = response.stop_reason === 'end_turn' ? response.content.find((b) => b.type === 'text') : undefined;
   const parsed = text?.type === 'text' ? JudgeSchema.safeParse(JSON.parse(text.text)) : null;
   if (!parsed?.success) {
     throw Object.assign(new Error(`judge returned no usable verdict (stop_reason ${response.stop_reason})`), judge);
