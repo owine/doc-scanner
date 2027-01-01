@@ -189,7 +189,7 @@ importers:
     dependencies:
       '@cantoo/pdf-lib':
         specifier: 2.11.1
-        version: 2.11.1(html-entities@2.6.1)
+        version: 2.11.1(html-entities@2.6.2)
       '@fontsource-variable/geist':
         specifier: 6.0.1
         version: 6.0.1
@@ -247,7 +247,7 @@ importers:
         version: 1.25.0(zod@4.6.7)
       '@cantoo/pdf-lib':
         specifier: 2.11.1
-        version: 2.11.1(html-entities@2.6.1)
+        version: 2.11.1(html-entities@2.6.2)
       '@hono/node-server':
         specifier: 2.2.0
         version: 2.2.0(hono@5.0.6)
@@ -1607,8 +1607,8 @@ packages:
     resolution: {integrity: sha512-1mYlei4WmYX7vg/+hN1Ok4MLmC2U6quQBOG4xBfwVIuAzmfWMckdF8N7oNqRNZrsGLF7iuhMvvxt660gf/C5SQ==}
     engines: {node: '>=22.12.0'}
 
-  html-entities@2.6.1:
-    resolution: {integrity: sha512-mmxyZh6DfbtWaS80qiA4FmM74U9SxM72m/MYy27Dz4B/VL2vQ+vIf732aolGGUAlkFlz+yG5YGueGwObLRI06w==}
+  html-entities@2.6.2:
+    resolution: {integrity: sha512-1SrFITco95W+v2/sYvJB771+oz4RkKbLBP3AMXV/V/dTVXXop8IzNlB3H//N/4vKIuiFlvTwdfsn5QZMlhmrfQ==}
 
   idb@8.0.4:
     resolution: {integrity: sha512-jd0ITCrN+Zah4J7R/Z2jnR3W7A4BXDAjmo62MwWuSjxCiueUAf7X5rbodEdidWzeknwXHmLpdZkoiiCppNi30Q==}
@@ -2269,11 +2269,11 @@ snapshots:
 
   '@boltffi/runtime@0.32.1': {}
 
-  '@cantoo/pdf-lib@2.11.1(html-entities@2.6.1)':
+  '@cantoo/pdf-lib@2.11.1(html-entities@2.6.2)':
     dependencies:
       culori: 4.0.2
       fflate: 0.8.4
-      html-entities: 2.6.1
+      html-entities: 2.6.2
       node-html-better-parser: 1.5.9
       tslib: 2.9.1
 
@@ -3138,7 +3138,7 @@ snapshots:
 
   hono@5.0.6: {}
 
-  html-entities@2.6.1: {}
+  html-entities@2.6.2: {}
 
   idb@8.0.4: {}
 
@@ -3252,7 +3252,7 @@ snapshots:
 
   node-html-better-parser@1.5.9:
     dependencies:
-      html-entities: 2.6.1
+      html-entities: 2.6.2
 
   node-html-parser@6.1.13:
     dependencies:
